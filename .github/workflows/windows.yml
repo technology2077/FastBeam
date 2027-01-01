@@ -17,14 +17,12 @@ jobs:
       - name: Build
         shell: bash
         run: |
-          unzip -q FastBeamPC.zip
+          jar xf FastBeamPC.zip
           cd FastBeamPC
-          mkdir -p classes dist
-          curl -fsSL -o dist/zxing.jar https://repo1.maven.org/maven2/com/google/zxing/core/3.5.3/core-3.5.3.jar
-          javac -encoding utf8 --release 17 -cp dist/zxing.jar -d classes $(find src -name '*.java')
-          cp res/icon.png classes/
+          curl -fsSL --create-dirs -o dist/zxing.jar https://repo1.maven.org/maven2/com/google/zxing/core/3.5.3/core-3.5.3.jar
+          javac -encoding utf8 --release 17 -cp dist/zxing.jar -d classes src/com/fastbeam/app/*.java src/com/fastbeam/pc/*.java
           printf 'Class-Path: zxing.jar\n' > manifest.txt
-          jar --create --file dist/fastbeam.jar --manifest manifest.txt --main-class com.fastbeam.pc.Main -C classes .
+          jar --create --file dist/fastbeam.jar --manifest manifest.txt --main-class com.fastbeam.pc.Main -C classes . -C res icon.png
           jpackage --type app-image --name FastBeam --app-version 2.0 --input dist --main-jar fastbeam.jar --main-class com.fastbeam.pc.Main --icon fastbeam.ico --dest ../out
       - uses: actions/upload-artifact@v4
         with:
