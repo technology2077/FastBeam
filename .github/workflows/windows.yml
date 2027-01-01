@@ -1,0 +1,32 @@
+name: Build Windows app
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - FastBeamPC.zip
+      - .github/workflows/windows.yml
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build
+        shell: bash
+        run: |
+          unzip -q FastBeamPC.zip
+          cd FastBeamPC
+          mkdir -p classes dist
+          curl -fsSL -o dist/zxing.jar https://repo1.maven.org/maven2/com/google/zxing/core/3.5.3/core-3.5.3.jar
+          javac -encoding utf8 --release 17 -cp dist/zxing.jar -d classes $(find src -name '*.java')
+          cp res/icon.png classes/
+          printf 'Class-Path: zxing.jar\n' > manifest.txt
+          jar --create --file dist/fastbeam.jar --manifest manifest.txt --main-class com.fastbeam.pc.Main -C classes .
+          jpackage --type app-image --name FastBeam --app-version 2.0 --input dist --main-jar fastbeam.jar --main-class com.fastbeam.pc.Main --icon fastbeam.ico --dest ../out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FastBeam-Windows
+          path: out
